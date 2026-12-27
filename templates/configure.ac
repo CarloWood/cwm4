@@ -31,6 +31,12 @@ define(CW_THREADS, [both])
 # CW_MAX_ERRORS is the maximum number of errors the compiler will show.
 define(CW_MAX_ERRORS, 2)
 
+# For a C-only project, uncomment the following definition and remove C++-only
+# options such as -Woverloaded-virtual from CW_COMPILE_FLAGS above.
+# This configures CFLAGS without requiring a C++ compiler or probing libcwd.
+# Leaving it undefined preserves the default mixed C/C++ configuration.
+#m4_define([CW_LANGUAGES], [C])
+
 # Include cwm4 header.
 m4_include([cwm4/configure_ac_top.m4])
 

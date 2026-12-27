@@ -31,10 +31,22 @@ AC_CONFIG_HEADERS([config.h])
 dnl Include maintainer mode targets
 AM_MAINTAINER_MODE
 
-dnl Check for compiler and preprocessor
+dnl Projects may define CW_LANGUAGES as [C] before including this file to
+dnl avoid all C++ toolchain and libcwd checks and configure CFLAGS instead.
+dnl Unspecified languages retain the historical mixed C/C++ behavior.
+dnl [C++] also retains that behavior because its support macros use CC.
+m4_ifndef([CW_LANGUAGES], [m4_define([CW_LANGUAGES], [C C++])])
+m4_case(CW_LANGUAGES, [C], [], [C++], [], [C C++], [],
+  [m4_fatal([CW_LANGUAGES must be C, C++, or C C++])])
+
+dnl Check only the compilers and preprocessors required by the selected mode.
 AC_PROG_CC
+m4_if(CW_LANGUAGES, [C], [
+AC_PROG_CPP
+], [
 AC_PROG_CXX
 AC_PROG_CXXCPP
+])
 
 dnl Substitute VERSIONINFO when CW_INTERFACE_VERSION is set.
 m4_ifdef([CW_INTERFACE_VERSION], [# Libtool version info
@@ -46,7 +58,11 @@ dnl Update USE_LIBCWD, LIBCWD(_R)_FLAGS, LIBCWD(_R)_LIBS and CXXFLAGS accordingl
 dnl The first parameter should only contain warning flags: these flags are not used when not using maintainer-mode.
 dnl Second parameter can be [no] (single-threaded), [yes] (multi-threaded) or [both] (single and multi-threaded applications).
 dnl Third parameter can be empty (no limit), or an integer (larger than 0) to limit the maximum number of printed compiler errors.
+m4_if(CW_LANGUAGES, [C], [
+CW_OPG_CFLAGS([CW_COMPILE_FLAGS], [CW_MAX_ERRORS])
+], [
 CW_OPG_CXXFLAGS([CW_COMPILE_FLAGS], [CW_THREADS], [CW_MAX_ERRORS])
+])
 
 dnl Use libtool (lt_init.m4 will only exist when the project is actually using libtool).
 m4_sinclude([m4/lt_init.m4])
